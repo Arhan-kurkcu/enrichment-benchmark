@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enrichment benchmark - control panel</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e4e7;--bg:#f7f7f8;--card:#fff;--ok:#1f7a3f;--okbg:#e3f4e8;
+--bad:#b42318;--badbg:#fde8e6;--warn:#8a5a00;--warnbg:#fff3d6;--greybg:#eef0f2;--acc:#1f5fbf}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:0 24px;display:flex;align-items:center;gap:22px;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;padding:14px 0}
+nav{display:flex;gap:4px}
+nav button{border:0;background:none;padding:15px 12px;font:inherit;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.pill{margin-left:auto;font-size:12px;border-radius:12px;padding:3px 10px;background:var(--greybg);color:var(--mute)}
+.pill.run{background:var(--warnbg);color:var(--warn)}
+main{max-width:1180px;margin:0 auto;padding:18px 24px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+label.c{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+select,input[type=text],input[type=number],input[type=password]{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
+button.b{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:7px 12px;cursor:pointer;font:inherit}
+button.b:hover{border-color:#bbb}button.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+button.danger{color:var(--bad)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #f0f0f2;font-size:13px;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600}
+.ok{color:var(--ok)}.no{color:var(--mute)}
+.tag{display:inline-block;font-size:11px;border-radius:9px;padding:1px 8px;background:var(--greybg);color:var(--mute)}
+.tag.g{background:var(--okbg);color:var(--ok)}.tag.a{background:var(--warnbg);color:var(--warn)}
+pre#log{background:#16161a;color:#e8e8ea;border-radius:8px;padding:12px 14px;font:12.5px/1.45 ui-monospace,Consolas,monospace;
+  height:340px;overflow:auto;white-space:pre-wrap;margin:10px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.hint{background:#eef4ff;color:#163a7a;border-radius:8px;padding:8px 12px;font-size:13px;margin-top:10px}
+/* report viewer: as wide as the window, as tall as the report (no scrollbar inside) */
+#viewer{display:none;width:calc(100vw - 32px);margin-left:calc(50% - 50vw + 16px);margin-bottom:16px}
+#viewer.open{display:block}
+#viewer .vbar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-bottom:0;
+  border-radius:10px 10px 0 0;padding:8px 12px;position:sticky;top:53px;z-index:4}
+#viewer iframe{display:block;width:100%;min-height:80vh;border:1px solid var(--line);border-radius:0 0 10px 10px;background:#fff}
+#viewer.open.full{position:fixed;inset:53px 0 0 0;width:auto;margin:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+#viewer.full .vbar{border-radius:0;position:static}
+#viewer.full iframe{flex:1;height:auto!important;min-height:0;border-radius:0}
+.tab{display:none}.tab.on{display:block}
+.muted{color:var(--mute)}
+.small{font-size:12px;color:var(--mute)}
+.steps{margin:6px 0 0 18px;padding:0;font-size:13px}.steps li{margin:3px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Enrichment benchmark</h1>
+  <nav id="nav">
+    <button data-t="setup">1. Setup</button><button data-t="run">2. Run</button><button data-t="results">3. Results</button>
+  </nav>
+  <span class="pill" id="jobpill">Idle</span>
+</header>
+<main>
+  <!-- RUN SELECTOR (shared) -->
+  <div class="card" id="runbar">
+    <div class="row">
+      <label>Run <select id="run"></select></label>
+      <span id="newrunwrap" style="display:none"><input type="text" id="newrun" placeholder="new run name, e.g. random" size="18"></span>
+      <label>Dataset <select id="dataset"></select></label>
+      <span class="small" id="dsinfo"></span>
+    </div>
+    <p class="small" style="margin:8px 0 0">A <b>run</b> is a results folder (runs/&lt;name&gt;): answers already saved there are never requested or paid for again. Use one run per dataset (main, random, calibration).</p>
+  </div>
+
+  <!-- SETUP -->
+  <section class="tab" id="t-setup">
+    <div class="card">
+      <h2>API keys</h2>
+      <p class="sub">A provider runs when its key is set. Keys are saved in the .env file on this computer only, never shown again, and sent only to that provider.</p>
+      <table id="keys"></table>
+      <p class="small" id="keysfile"></p>
+    </div>
+    <div class="card">
+      <h2>Datasets</h2>
+      <table id="datasets"></table>
+      <div class="row" id="makerandom" style="margin-top:10px;display:none">
+        <button class="b" onclick="job('make-random-domains')">Make our own random sample (500 domains)</button>
+        <span class="small">Drawn from the Majestic Million the same way CompanyEnrich did, but reproducible and DNS-checked,
+          so all 500 are live domains. Free (no API calls); takes a few minutes. Can be published (CC BY 3.0, credited).</span>
+      </div>
+      <div class="row" id="getrandom" style="margin-top:10px;display:none">
+        <button class="b" onclick="job('get-random-domains')">Download CompanyEnrich's 500 random domains</button>
+        <span class="small">Their list from github.com/CompanyEnrich/company-enrichment-api-benchmark, for comparing with their published 67.6%.
+          Then: <b>Check domains</b> with "split into resolves / no_dns", and a run named <b>random</b>.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RUN -->
+  <section class="tab" id="t-run">
+    <div class="grid2">
+      <div class="card">
+        <h2>What has been fetched in this run</h2>
+        <table id="status"></table>
+        <div class="row" style="margin-top:8px"><button class="b" onclick="loadStatus()">Refresh</button></div>
+      </div>
+      <div class="card">
+        <h2>Options</h2>
+        <div class="row" id="provs"></div>
+        <div class="row" style="margin-top:8px">
+          <label>Only the first <input type="number" id="limit" min="1" style="width:80px"> rows</label>
+          <label class="c"><input type="checkbox" id="handonly"> hand-check rows only</label>
+        </div>
+        <div class="row" style="margin-top:8px" id="segs"></div>
+        <div class="row" style="margin-top:8px" id="refetch"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Commands</h2>
+      <div class="row">
+        <button class="b" onclick="job('preview')" title="Shows what would be requested and the most it could cost. Calls nothing.">Preview cost</button>
+        <button class="b p" onclick="job('fetch')">Fetch</button>
+        <button class="b p" onclick="job('analyze')">Analyze (free)</button>
+        <button class="b" onclick="job('run')" title="Fetch, then analyze, then prepare the hand-check">Run everything</button>
+        <span style="flex:1"></span>
+        <button class="b" onclick="job('validate-domains',{tag_segments:$('#tag').checked})">Check domains (DNS, free)</button>
+        <label class="c small"><input type="checkbox" id="tag"> split dataset into resolves / no_dns</label>
+      </div>
+      <div class="hint" id="nexthint">Start with <b>Preview cost</b>. Fetch is resumable: stop it any time, start it again later.</div>
+      <div class="row" style="margin-top:10px"><span class="small" id="jobline">No command has run yet.</span><span style="flex:1"></span>
+        <button class="b danger" id="stop" onclick="stopJob()" disabled>Stop</button></div>
+      <pre id="log"></pre>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="tab" id="t-results">
+    <div class="card">
+      <h2>Reports in this run</h2>
+      <table id="reports"></table>
+    </div>
+    <div class="card">
+      <h2>Hand-check</h2>
+      <p class="sub" id="handinfo"></p>
+      <p class="sub">The hand-check has its own website: double-click <b>hand_check.bat</b> in the project folder
+        (or run <code>python benchmark.py review</code>). When you have finished checking, score it here or there.</p>
+      <div class="row">
+        <button class="b p" onclick="job('score',{checked_only:$('#checkedonly').checked})">Score the hand-check and update the report</button>
+        <label class="c small"><input type="checkbox" id="checkedonly"> only companies I checked myself</label>
+      </div>
+    </div>
+    <div id="viewer">
+      <div class="vbar"><b id="vtitle">Report</b><span style="flex:1"></span>
+        <button class="b" id="vfull" onclick="toggleFull()">Full screen</button>
+        <button class="b" onclick="openViewerTab()">Open in new tab</button>
+        <button class="b" onclick="closeViewer()">Close</button></div>
+      <iframe id="frame" title="report"></iframe>
+    </div>
+  </section>
+</main>
+<script>
+const TOKEN = "__PANEL_TOKEN__";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S = null, since = 0, wasRunning = false, tab = "setup";
+function store(k, v){ try { v === undefined ? null : localStorage.setItem("bench_"+k, v); return localStorage.getItem("bench_"+k); } catch(e) { return null; } }
+
+async function api(path, body){
+  const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json","X-Token":TOKEN}, body:JSON.stringify(body)}
+                                     : {headers:{"X-Token":TOKEN}});
+  const j = await r.json(); if (!r.ok) { alert(j.error || "Error"); throw j; } return j;
+}
+function show(t){ tab = t; store("tab", t);
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t===t));
+  document.querySelectorAll(".tab").forEach(s => s.classList.toggle("on", s.id==="t-"+t));
+  if (t==="results") { renderReports(); renderHand(); } if (t==="run") loadStatus(); }
+$("#nav").onclick = e => { if (e.target.dataset.t) show(e.target.dataset.t); };
+
+function runName(){ return $("#run").value === "__new__" ? ($("#newrun").value.trim() || "") : $("#run").value; }
+function curRun(){ return (S.runs||[]).find(r => r.name === runName()); }
+function curDs(){ return (S.datasets||[]).find(d => d.path === $("#dataset").value) || {segments:{}}; }
+
+async function loadState(){
+  S = await api("/api/state");
+  // run selector
+  if (!["setup","run","results"].includes(tab)) tab = "setup";
+  const keepRun = runName() || store("run") || "main";
+  const names = S.runs.map(r=>r.name); if (!names.includes("main")) names.unshift("main");
+  $("#run").innerHTML = names.map(n=>`<option>${esc(n)}</option>`).join("") + `<option value="__new__">New run...</option>`;
+  $("#run").value = names.includes(keepRun) ? keepRun : (keepRun ? "__new__" : "main");
+  if ($("#run").value === "__new__") { $("#newrun").value = keepRun; $("#newrunwrap").style.display = ""; }
+  const keepDs = $("#dataset").value || store("dataset");
+  $("#dataset").innerHTML = S.datasets.map(d=>`<option value="${esc(d.path)}">${esc(d.path.replace("data/",""))}</option>`).join("");
+  const r = curRun();
+  $("#dataset").value = (r && r.dataset && S.datasets.some(d=>d.path===r.dataset)) ? r.dataset : (keepDs && S.datasets.some(d=>d.path===keepDs) ? keepDs : S.default_dataset);
+  renderSetup(); renderOptions(); renderDsInfo(); renderHand(); if (tab==="results") renderReports();
+}
+function renderDsInfo(){ const d = curDs(); $("#dsinfo").textContent = d.rows ? `${d.rows} rows, ${d.hand_check} hand-check` + (d.answer_key ? ", has its own answer key" : "") : ""; }
+$("#run").onchange = () => { $("#newrunwrap").style.display = $("#run").value==="__new__" ? "" : "none";
+  const r = curRun(); if (r && r.dataset) $("#dataset").value = r.dataset; store("run", runName()); renderDsInfo(); renderOptions(); loadStatus(); renderHand(); renderReports(); };
+$("#newrun").oninput = () => store("run", runName());
+$("#dataset").onchange = () => { store("dataset", $("#dataset").value); renderDsInfo(); renderOptions(); loadStatus(); };
+
+function renderSetup(){
+  $("#keys").innerHTML = `<tr><th>Provider</th><th>Key</th><th>Runs?</th><th>Safety stop</th><th>Set or change the key</th></tr>` +
+    S.providers.map(p => `<tr><td><b>${esc(p.name)}</b>${p.expand && p.expand.length ? `<div class="small">expansions: ${esc(p.expand.join(", "))}</div>` : ""}</td>
+      <td>${p.has_key ? '<span class="tag g">key set</span>' : '<span class="tag">no key</span>'} <span class="small">${esc(p.env_key)}</span></td>
+      <td>${p.will_run ? '<span class="ok">yes</span>' : '<span class="no">no</span>'}${S.side_providers.includes(p.name) ? '<div class="small">compared separately</div>' : ""}</td>
+      <td class="small">${p.budget ? `stops after ${p.budget} ${p.budget_kind}` : ""}</td>
+      <td><input type="password" id="k_${p.env_key}" placeholder="paste key" autocomplete="off" size="26">
+        <button class="b" onclick="saveKey('${p.env_key}')">Save</button></td></tr>`).join("");
+  $("#getrandom").style.display = S.random_missing ? "" : "none";
+  $("#makerandom").style.display = S.majestic_missing ? "" : "none";
+  $("#keysfile").textContent = S.keys_file ? "Keys file: " + S.keys_file : "No .env file yet - saving a key creates it.";
+  $("#datasets").innerHTML = `<tr><th>File</th><th>Rows</th><th>Hand-check</th><th>Segments</th></tr>` + S.datasets.map(d =>
+    `<tr><td>${esc(d.path)}${d.answer_key ? ' <span class="tag a">answer key</span>' : ""}</td><td>${d.rows}</td><td>${d.hand_check}</td>
+     <td class="small">${Object.entries(d.segments).map(([k,v])=>`${esc(k)} ${v}`).join(", ")}</td></tr>`).join("");
+}
+async function saveKey(k){ const v = $("#k_"+k).value.trim(); if (!v && !confirm("Remove this key?")) return;
+  const keys = {}; keys[k] = v; S = await api("/api/keys", {keys}); await loadState(); }
+
+function renderOptions(){
+  const prev = new Set([...document.querySelectorAll(".pv:checked")].map(e=>e.value));
+  const first = !document.querySelector(".pv");
+  $("#provs").innerHTML = `<span class="small">Providers:</span>` + S.providers.filter(p=>p.has_key).map(p =>
+    `<label class="c"><input type="checkbox" class="pv" value="${esc(p.name)}" ${(first ? p.will_run && !S.side_providers.includes(p.name) : prev.has(p.name)) ? "checked" : ""}> ${esc(p.name)}</label>`).join("")
+    + (S.providers.some(p=>p.has_key) ? "" : `<span class="small">No keys yet - add them in Setup.</span>`);
+  const d = curDs();
+  $("#segs").innerHTML = `<span class="small">Segments (none ticked = all):</span>` + Object.entries(d.segments||{}).map(([k,v]) =>
+    `<label class="c"><input type="checkbox" class="sg" value="${esc(k)}"> ${esc(k)} <span class="small">${v}</span></label>`).join("");
+  $("#refetch").innerHTML = `<span class="small">Ask again for rows already saved:</span>` + S.providers.filter(p=>p.has_key).map(p =>
+    `<label class="c" title="${p.name==="companyenrich" ? "Only rows saved without the expansions in config.yaml" : "Every row again (costs again)"}"><input type="checkbox" class="rf" value="${esc(p.name)}"> ${esc(p.name)}</label>`).join("")
+    + `<span class="small">(old answers are kept in raw_previous/)</span>`;
+}
+function opts(extra){
+  const run = runName(); if (!run) { alert("Type a name for the new run."); throw "no run"; }
+  return {run, dataset: $("#dataset").value, providers: [...document.querySelectorAll(".pv:checked")].map(e=>e.value),
+    segments: [...document.querySelectorAll(".sg:checked")].map(e=>e.value), limit: $("#limit").value,
+    hand_check_only: $("#handonly").checked, refetch: [...document.querySelectorAll(".rf:checked")].map(e=>e.value), ...(extra||{})};
+}
+async function job(action, extra){
+  const o = opts(extra);
+  if (["fetch","run"].includes(action) && !o.providers.length) { alert("Tick at least one provider."); return; }
+  if (o.refetch.length && ["fetch","run"].includes(action) && !confirm("Ask " + o.refetch.join(", ") + " again for rows already saved? This uses credits again.")) return;
+  since = 0; $("#log").textContent = "";
+  await api("/api/job", {action, ...o}); show("run"); poll();
+}
+async function stopJob(){ await api("/api/job/stop", {}); }
+const NEXT = {preview:"Looks right? Press <b>Fetch</b>.", fetch:"Next: <b>Analyze</b> (free - reads the saved answers).",
+  run:"Next: the hand-check (double-click <b>hand_check.bat</b>), or see the <b>Results</b> tab.",
+  analyze:"Done - see the <b>Results</b> tab. For accuracy, do the hand-check (double-click <b>hand_check.bat</b>).",
+  score:"Hand-check scored and the report updated - see the <b>Results</b> tab.", "validate-domains":"Domain check finished - the dataset list shows the new segments.",
+  "make-random-domains":"Sample ready. Choose dataset random_majestic.csv and a new run named <b>random</b>, then Preview cost.",
+  "get-random-domains":"Downloaded. Choose dataset random_domains.csv, then <b>Check domains</b> with the split box ticked, then a new run named <b>random</b>."};
+async function poll(){
+  let j;
+  try { j = await api("/api/job?since=" + since); } catch(e) { setTimeout(poll, 3000); return; }
+  if (j.lines && j.lines.length) { const L = $("#log"); const atEnd = L.scrollTop + L.clientHeight >= L.scrollHeight - 30;
+    L.textContent += j.lines.join("\n") + "\n"; if (atEnd) L.scrollTop = L.scrollHeight; }
+  since = j.next;
+  $("#stop").disabled = !j.running;
+  $("#jobpill").textContent = j.running ? "Running: " + j.label : "Idle"; $("#jobpill").classList.toggle("run", !!j.running);
+  if (j.label) $("#jobline").textContent = (j.running ? "Running " : "Last command: ") + j.label + (j.running ? "..." :
+      (j.returncode === 0 ? " - finished" : j.returncode != null ? " - ended with an error, see the log" : ""));
+  if (wasRunning && !j.running) { await loadState(); loadStatus(); $("#nexthint").innerHTML = j.returncode === 0 ? (NEXT[j.label] || "Finished.") : "Something went wrong - the last lines of the log say what."; }
+  wasRunning = j.running;
+  setTimeout(poll, j.running ? 800 : 4000);
+}
+async function loadStatus(){
+  const run = runName(); if (!run) { $("#status").innerHTML = ""; return; }
+  let s; try { s = await api(`/api/run-status?run=${encodeURIComponent(run)}&dataset=${encodeURIComponent($("#dataset").value)}`); } catch(e) { return; }
+  const P = Object.entries(s.providers);
+  $("#status").innerHTML = P.length ? `<tr><th>Provider</th><th>Found</th><th>Not found</th><th>Error</th><th>Not asked yet</th></tr>` + P.map(([n,c]) =>
+    `<tr><td><b>${esc(n)}</b></td><td>${c.found}</td><td>${c.not_found}</td><td>${c.error}</td><td>${c.not_asked ? `<span class="tag a">${c.not_asked}</span>` : '<span class="tag g">0</span>'}</td></tr>`).join("")
+    : `<tr><td class="muted">Nothing fetched in run "${esc(run)}" yet (${s.rows} rows in this dataset).</td></tr>`;
+}
+function renderHand(){
+  const r = curRun(), rv = r && r.review;
+  $("#handinfo").innerHTML = !r || !r.normalized ? "This run has no analyzed results yet - run <b>Fetch</b> and <b>Analyze</b> first." :
+    rv ? `Progress in run "${esc(r.name)}": <b>${rv.checked}</b> checked by you, <b>${rv.claude}</b> pre-filled by Claude, <b>${rv.todo}</b> to do` + (rv.reference ? `, ${rv.reference} from an answer key` : "") + "." :
+    "No hand-check started in this run yet.";
+}
+function renderReports(){
+  const r = curRun(), F = (r && r.results) || [];
+  $("#reports").innerHTML = F.length ? `<tr><th>Folder</th><th>Report</th><th></th></tr>` + F.map(f => `<tr><td><b>${esc(f.folder)}</b>
+     ${f.folder.startsWith("results_with_") ? '<div class="small">side comparison (partial provider)</div>' : f.folder !== "results" ? '<div class="small">extra analysis</div>' : ""}</td>
+     <td class="small">${f.report ? "updated " + new Date(f.updated*1000).toLocaleString() : "no report yet"}</td>
+     <td>${f.report ? `<button class="b p" onclick="viewReport('${esc(r.name)}','${esc(f.folder)}')">View here</button>
+        <button class="b" onclick="window.open('/files/${encodeURIComponent(r.name)}/${encodeURIComponent(f.folder)}/report.html','_blank')">Open in new tab</button>` : ""}
+        <button class="b" onclick="api('/api/open-folder',{run:'${esc(r.name)}',folder:'${esc(f.folder)}'})">Open folder</button></td></tr>`).join("")
+    : `<tr><td class="muted">No results in this run yet - run <b>Analyze</b>.</td></tr>`;
+  if (!F.length) closeViewer();
+}
+let viewerUrl = "";
+function viewReport(run, folder){
+  const f = $("#frame"), v = $("#viewer");
+  viewerUrl = `/files/${encodeURIComponent(run)}/${encodeURIComponent(folder)}/report.html`;
+  $("#vtitle").textContent = `Report - run ${run} / ${folder}`;
+  f.onload = () => { try { const d = f.contentDocument, st = d.createElement("style");   // use the extra width for tables, keep charts readable
+      st.textContent = "body{max-width:min(1600px,96%)!important;margin:24px auto!important} img{max-width:min(100%,1100px)!important}";
+      d.head.appendChild(st); } catch(e) {}
+    fitFrame(); try { new ResizeObserver(fitFrame).observe(f.contentDocument.body); } catch(e) {} };
+  f.src = viewerUrl + "?t=" + Date.now(); v.classList.add("open");
+  v.scrollIntoView({behavior:"smooth"});
+}
+function fitFrame(){   // grow the frame to the report's full height (same site, so it can be measured)
+  const f = $("#frame"); if ($("#viewer").classList.contains("full")) { f.style.height = ""; return; }
+  try { const d = f.contentDocument; f.style.height = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight) + 24 + "px"; } catch(e) {}
+}
+function toggleFull(){ const v = $("#viewer"), on = !v.classList.contains("full"); v.classList.toggle("full", on);
+  $("#vfull").textContent = on ? "Exit full screen" : "Full screen"; document.body.style.overflow = on ? "hidden" : ""; fitFrame(); }
+function closeViewer(){ const v = $("#viewer"); if (v.classList.contains("full")) toggleFull(); v.classList.remove("open"); $("#frame").src = "about:blank"; }
+function openViewerTab(){ if (viewerUrl) window.open(viewerUrl, "_blank"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#viewer").classList.contains("full")) toggleFull(); });
+window.addEventListener("resize", fitFrame);
+
+loadState().then(() => { const t = store("tab"); show(["setup","run","results"].includes(t) ? t : "setup"); poll(); });
+</script>
+</body>
+</html>

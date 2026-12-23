@@ -1,0 +1,23 @@
+{
+ "row_id": "X009",
+ "provider": "thecompaniesapi",
+ "input_sent": "brace.io",
+ "status": "found",
+ "http_status": 200,
+ "attempts": 1,
+ "error": null,
+ "body": {
+  "about": {
+   "name": "Brace"
+  },
+  "domain": {
+   "domain": "brace.io",
+   "domainName": "brace",
+   "tld": "io"
+  },
+  "meta": {
+   "syncedAt": "2025-09-07T22:47:51.690Z"
+  }
+ },
+ "_note": "Trimmed from a real API response (structure and the fields the tests check only)."
+}

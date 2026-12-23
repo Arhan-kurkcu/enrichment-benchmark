@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hand-check - enrichment benchmark</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e4e7;--bg:#f7f7f8;--card:#fff;--ok:#1f7a3f;--okbg:#e3f4e8;
+--bad:#b42318;--badbg:#fde8e6;--warn:#8a5a00;--warnbg:#fff3d6;--grey:#5f6368;--greybg:#eef0f2;--acc:#1f5fbf}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;height:100vh}
+aside{width:310px;min-width:310px;border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column}
+aside header{padding:14px 14px 8px}
+aside h1{font-size:15px;margin:0 0 6px}
+.bar{height:6px;background:var(--greybg);border-radius:3px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.small{font-size:12px;color:var(--mute)}
+#search{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;margin-top:8px;font:inherit}
+.filters{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.filters button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:3px 9px;font-size:12px;cursor:pointer}
+.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#list{overflow:auto;flex:1;border-top:1px solid var(--line)}
+#list div{padding:7px 14px;border-bottom:1px solid #f1f1f3;cursor:pointer;display:flex;gap:8px;align-items:center}
+#list div:hover{background:#fafafa}#list div.sel{background:#eef4ff}
+#list .nm{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.d-todo{background:#c9c9ce}.d-claude{background:#e3a008}.d-checked{background:var(--ok)}.d-reference{background:var(--acc)}.d-other{background:#9b6bd6}
+.cnt{font-size:11px;background:var(--warnbg);color:var(--warn);border-radius:9px;padding:0 6px}
+main{flex:1;overflow:auto;padding:20px 26px 60px}
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.top h2{margin:0;font-size:22px}
+.seg{font-size:12px;background:var(--greybg);border-radius:10px;padding:2px 8px;color:var(--grey)}
+.links{margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:12px}
+.links a{color:var(--acc);text-decoration:none;font-size:13px}.links a:hover{text-decoration:underline}
+.nav{margin-left:auto;display:flex;gap:6px}
+button.b{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:6px 11px;cursor:pointer;font:inherit}
+button.b:hover{border-color:#bbb}button.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
+.card h3{margin:0 0 8px;font-size:14px}
+.banner{border-radius:8px;padding:9px 12px;margin-top:12px;font-size:13px}
+.b-claude{background:var(--warnbg);color:#5c3d00}.b-todo{background:var(--greybg)}.b-checked{background:var(--okbg);color:#14532d}.b-reference{background:#e7efff;color:#163a7a}
+.hints{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mute);margin-top:6px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px}
+.form label{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.form input,.form textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit}
+.form .wide{grid-column:1/-1}
+.form textarea{min-height:52px;resize:vertical}
+.actions{display:flex;gap:8px;margin-top:10px;align-items:center}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{border-bottom:1px solid #f0f0f2;padding:7px 8px;text-align:left;vertical-align:top;font-size:13px}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.f{width:118px;color:var(--mute);font-size:12px}
+.val{word-break:break-word}
+.chip{display:inline-block;font-size:11px;border-radius:9px;padding:0 7px;margin-top:3px}
+.c-correct{background:var(--okbg);color:var(--ok)}.c-wrong{background:var(--badbg);color:var(--bad)}
+.c-missing,.c-not_found,.c-error{background:var(--greybg);color:var(--grey)}.c-review{background:var(--warnbg);color:var(--warn)}
+.c-no_truth{background:#fafafa;color:#aaa}
+.vb{border:1px solid var(--line);background:#fff;border-radius:6px;padding:1px 7px;margin:3px 3px 0 0;cursor:pointer;font-size:12px}
+.vb.on-correct{background:var(--ok);color:#fff;border-color:var(--ok)}.vb.on-wrong{background:var(--bad);color:#fff;border-color:var(--bad)}
+.vb.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.other{border-left:3px solid #9b6bd6;padding-left:8px;margin-top:4px}
+.muted{color:var(--mute)}
+#toast{position:fixed;bottom:16px;right:18px;background:var(--ink);color:#fff;padding:7px 12px;border-radius:7px;font-size:13px;opacity:0;transition:opacity .2s}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute);margin-top:6px}
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1>Hand-check</h1>
+    <div class="small">Run <select id="runsel" style="font:inherit;font-size:12px;padding:2px 4px;border:1px solid var(--line);border-radius:5px"></select></div>
+    <div class="bar"><i id="pbar" style="width:0"></i></div>
+    <div class="small" id="ptext"></div>
+    <input id="search" placeholder="Search company or ID">
+    <div class="filters" id="filters"></div>
+  </header>
+  <div id="list"></div>
+  <footer style="border-top:1px solid var(--line);padding:10px 14px">
+    <button class="b p" style="width:100%" id="scorebtn" onclick="score()">Finished? Score it and update the report</button>
+    <label class="small" style="display:flex;gap:6px;margin-top:6px;align-items:center"><input type="checkbox" id="mineonly"> only companies I checked myself</label>
+    <div class="small" id="scorestate" style="margin-top:4px"></div>
+  </footer>
+</aside>
+<main id="main"><p class="muted">Loading...</p></main>
+<div id="toast"></div>
+<script>
+const LABEL = {name:"Name", hq:"HQ (city + country)", country:"Country", city:"City", employees:"Employees",
+  employees_alt:"Other headcount", industry:"Industry", linkedin_url:"LinkedIn", founded_year:"Founded", domain:"Website returned"};
+const ROWS = ["name","domain","hq","employees","employees_alt","industry","linkedin_url","founded_year"];
+const HUMAN = ["hq","industry","linkedin_url"];
+const CHIP = {correct:"correct", wrong:"wrong", missing:"blank", not_found:"not found", error:"error", review:"your call", no_truth:"no truth yet"};
+const OTHER = [["same_company","Same company"],["acquirer","Acquirer / parent"],["subsidiary_or_country_site","Subsidiary / country site"],["wrong_company","Wrong company"]];
+const FILTERS = [["all","All"],["todo","To do"],["claude","Pre-filled by Claude"],["checked","Checked"],["waiting","Needs a decision"],["other","Other website"]];
+let items = [], filter = "all", cur = null, data = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(t){const e=$("#toast");e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1400)}
+const QS = new URLSearchParams(location.search), RUN = QS.get("run") || "main", DATASET = QS.get("dataset") || "";
+const TOKEN = "__PANEL_TOKEN__";
+async function raw(path, body){
+  const headers = {"X-Token": TOKEN}; if (body) headers["Content-Type"] = "application/json";
+  const r = await fetch(path, body ? {method:"POST", headers, body:JSON.stringify(body)} : {headers});
+  const j = await r.json(); if (!r.ok) { if (!path.includes("/index")) alert(j.error || "Error"); throw j; } return j;
+}
+async function loadRuns(){
+  const j = await raw("/api/runs");
+  const names = j.runs.map(r=>r.name);
+  $("#runsel").innerHTML = (names.includes(RUN) ? "" : `<option>${esc(RUN)}</option>`) + names.map(n=>`<option ${n===RUN?"selected":""}>${esc(n)}</option>`).join("");
+  $("#runsel").onchange = () => { const r = j.runs.find(x=>x.name===$("#runsel").value);
+    location.href = "/?run=" + encodeURIComponent(r.name) + (r.dataset ? "&dataset=" + encodeURIComponent(r.dataset) : ""); };
+  if (!names.length) $("#main").innerHTML = `<p class="muted">No run has analyzed results yet. Use the control panel (run_benchmark.bat): Fetch, then Analyze.</p>`;
+}
+let jobSince = 0;
+async function score(){
+  if (!confirm("Score the hand-check and rebuild the report for run '" + RUN + "'?")) return;
+  await raw("/api/job", {action:"score", run:RUN, dataset:DATASET || undefined, checked_only:$("#mineonly").checked});
+  jobSince = 0; pollJob();
+}
+async function pollJob(){
+  const j = await raw("/api/job?since=" + jobSince); jobSince = j.next;
+  $("#scorebtn").disabled = !!j.running;
+  if (j.label === "score") $("#scorestate").innerHTML = j.running ? "Scoring and updating the report..." :
+    (j.returncode === 0 ? "Done - the report is updated (control panel, Results tab)." : "Something went wrong - run review-import in the terminal to see why.");
+  if (j.running) setTimeout(pollJob, 1000);
+}
+async function api(path, body){
+  let url = path.replace("/api/", "/api/review/");
+  const extra = "run=" + encodeURIComponent(RUN) + (DATASET ? "&dataset=" + encodeURIComponent(DATASET) : "");
+  if (!body) url += (url.includes("?") ? "&" : "?") + extra;
+  const headers = {"X-Token": TOKEN};
+  if (body) { headers["Content-Type"] = "application/json"; body = {...body, run: RUN, dataset: DATASET || undefined}; }
+  const r = await fetch(url, body ? {method:"POST", headers, body:JSON.stringify(body)} : {headers});
+  const j = await r.json(); if (!r.ok) { if (!url.includes("/index")) alert(j.error || "Error"); throw j; } return j;
+}
+
+async function loadIndex(){
+  const j = await api("/api/index"); items = j.items;
+  const hand = items.filter(i=>i.kind==="hand"), done = hand.filter(i=>i.status==="checked"||i.status==="reference").length;
+  $("#pbar").style.width = (hand.length ? 100*done/hand.length : 0) + "%";
+  const p = j.progress;
+  $("#ptext").textContent = `${done} of ${hand.length} checked by you` + (p.claude ? ` - ${p.claude} pre-filled by Claude` : "") +
+    (items.filter(i=>i.kind==="other").length ? ` - ${items.filter(i=>i.kind==="other").length} other-website cases` : "");
+  renderList();
+}
+function visible(){
+  const q = $("#search").value.trim().toLowerCase();
+  return items.filter(i => (filter==="all" || (filter==="waiting" ? i.waiting>0 : filter==="other" ? i.kind==="other" : i.status===filter))
+    && (!q || (i.name||"").toLowerCase().includes(q) || i.id.toLowerCase().includes(q)));
+}
+function renderList(){
+  $("#filters").innerHTML = FILTERS.map(([k,t])=>`<button class="${k===filter?'on':''}" data-f="${k}">${t}</button>`).join("");
+  $("#list").innerHTML = visible().map(i => `<div data-id="${i.id}" class="${i.id===cur?'sel':''}">
+     <span class="dot d-${i.kind==='other'?'other':i.status}"></span><span class="nm">${esc(i.name)} <span class="small">${i.id}</span></span>
+     ${i.waiting ? `<span class="cnt" title="decisions waiting">${i.waiting}</span>` : ""}</div>`).join("") || `<p class="small" style="padding:14px">Nothing here.</p>`;
+}
+$("#filters").onclick = e => { if (e.target.dataset.f) { filter = e.target.dataset.f; renderList(); } };
+$("#search").oninput = renderList;
+$("#list").onclick = e => { const d = e.target.closest("[data-id]"); if (d) openCompany(d.dataset.id); };
+
+async function openCompany(id){ cur = id; data = await api("/api/company?id=" + encodeURIComponent(id)); render(); renderList(); history.replaceState(null,"",location.search+"#"+id); }
+function step(dir, unfinished){
+  const v = visible(); let i = v.findIndex(x=>x.id===cur);
+  for (let n=0; n<v.length; n++){ i = (i + dir + v.length) % v.length;
+    const x = v[i]; if (!unfinished || (x.kind==="hand" ? !["checked","reference"].includes(x.status) : x.waiting>0) || x.waiting>0) return openCompany(x.id); }
+  toast("Nothing left in this list");
+}
+
+function links(d){
+  const q = encodeURIComponent(d.name + " " + d.domain), n = encodeURIComponent(d.name);
+  return [["Website", "https://" + d.domain], ["Google", "https://www.google.com/search?q=" + q],
+    ["LinkedIn search", "https://www.linkedin.com/search/results/companies/?keywords=" + n],
+    ["Wikipedia", "https://en.wikipedia.org/w/index.php?search=" + n], ["OpenCorporates", "https://opencorporates.com/companies?q=" + n],
+    ["Crunchbase", "https://www.google.com/search?q=" + encodeURIComponent("site:crunchbase.com " + d.name)]]
+    .map(([t,u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join("");
+}
+function banner(d){
+  if (d.kind !== "hand") return `<div class="banner b-todo">Not in the hand-check sample. Only the "different website" question below needs an answer.</div>`;
+  return {todo:`<div class="banner b-todo">Look the company up (links above) and fill in what you can verify. Leave a box empty if you can't confirm it.</div>`,
+    claude:`<div class="banner b-claude"><b>Pre-filled by Claude's web research.</b> Check each value against the sources, fix anything wrong, then press <b>Save - checked by me</b>.</div>`,
+    checked:`<div class="banner b-checked">Checked by you. You can still change anything.</div>`,
+    reference:`<div class="banner b-reference">Answers from an external answer key (not editable research of ours). Change only if clearly wrong.</div>`}[d.status] || "";
+}
+function input(k, label, cls=""){
+  const v = (data.truth||{})[k] ?? "";
+  return `<div class="${cls}"><label for="t_${k}">${label}</label><input id="t_${k}" data-k="${k}" value="${esc(v)}"></div>`;
+}
+function render(){
+  const d = data, m = $("#main");
+  const hints = Object.entries(d.hints||{}).map(([k,v])=>`<span>${esc(k)}: <b>${esc(v)}</b></span>`).join("");
+  let h = `<div class="top"><h2>${esc(d.name)}</h2><span class="seg">${esc(d.segment)}</span><span class="small">${d.id} - asked: <b>${esc(d.input_value)}</b></span>
+    <div class="nav"><button class="b" onclick="step(-1)">&larr; Previous</button><button class="b" onclick="step(1)">Next &rarr;</button>
+    <button class="b" onclick="step(1,true)">Next unfinished</button></div></div>
+    <div class="links">${links(d)}</div>${hints ? `<div class="hints">${hints}</div>` : ""}${banner(d)}`;
+  if (d.kind === "hand") {
+    h += `<div class="card"><h3>The real values</h3><div class="form">
+      ${input("name","Company name")}${input("founded_year","Founded year")}
+      ${input("country","HQ country")}${input("city","HQ city")}
+      ${input("employees","Employees (a number, e.g. 350, or a band, e.g. 201-500)")}${input("industry","Industry (main business)")}
+      ${input("linkedin_url","LinkedIn company page URL")}${input("linkedin_alternates","Other LinkedIn URLs for the same company (optional)")}
+      <div class="wide"><label for="t_notes">Sources and notes (where you checked; e.g. "acquired by X in 2021")</label><textarea id="t_notes">${esc(d.notes)}</textarea></div>
+      </div><div class="actions"><button class="b p" onclick="saveTruth('checked')">Save - checked by me</button>
+      <button class="b" onclick="saveTruth()">Save draft</button><span class="small">Status: ${esc(d.status)}</span></div></div>`;
+  }
+  h += answersCard(d);
+  m.innerHTML = h; m.scrollTop = 0;
+}
+function cell(a, f){
+  if (a.status !== "found") return f==="name" ? `<span class="chip c-${a.status}">${CHIP[a.status]||a.status}</span>` : "";
+  const v = a.values || {};
+  let val = f==="hq" ? [v.city, v.country].filter(x=>x).join(", ") : v[f];
+  if (f==="employees" && v.employees_exact && String(v.employees_exact)!==String(v.employees)) val = `${v.employees} (exact ${v.employees_exact})`;
+  if (f==="linkedin_url" && val) val = `<a href="https://www.${esc(String(val).replace(/^https?:\/\/(www\.)?/,''))}" target="_blank" rel="noopener">${esc(val)}</a>`; else val = esc(val);
+  let out = `<div class="val">${val || '<span class="muted">-</span>'}</div>`;
+  if (f === "domain") return out;
+  const g = (a.grades||{})[f];
+  if (g) out += `<span class="chip c-${g}">${CHIP[g]||g}</span>`;
+  const hv = (a.human||{})[f];
+  if (HUMAN.includes(f) && (g === "review" || hv || (f==="industry" && v.industry))) {
+    out += `<div>` + ["correct","wrong"].map(x=>`<button class="vb ${hv===x?'on-'+x:''}" onclick="verdict('${a.label}','${f}','${hv===x?'':x}')">${x==="correct"?"&#10003; right":"&#10007; wrong"}</button>`).join("") +
+      (hv ? `<span class="small"> by ${esc((a.human||{})[f+"_by"]||"you")}</span>` : "") + `</div>`;
+  }
+  return out;
+}
+function answersCard(d){
+  const A = d.answers || [];
+  if (!A.length) return `<div class="card"><h3>Provider answers</h3><p class="muted">No saved answers for this company.</p></div>`;
+  let h = `<div class="card"><h3>Provider answers <span class="small">(letters are shuffled for every company)</span></h3>`;
+  if (d.kind === "hand") {
+    h += `<table><tr><th style="width:118px"></th>${A.map(a=>`<th>${a.label}</th>`).join("")}</tr>`;
+    for (const f of ROWS) {
+      if (f==="employees_alt" && !A.some(a=>a.values && a.values.employees_alt !== undefined)) continue;
+      h += `<tr><td class="f">${LABEL[f]}</td>${A.map(a=>`<td>${cell(a,f)}</td>`).join("")}</tr>`;
+    }
+    h += `</table><div class="legend"><span class="chip c-correct">correct</span><span class="chip c-wrong">wrong</span><span class="chip c-review">your call</span>
+      <span>Verdicts follow fixed rules (same city or same US metro area, headcount band or within 5%, same LinkedIn page, same year).
+      Industry: right if it names the same main business, even broadly.</span></div>`;
+  }
+  const mm = A.filter(a=>a.mismatch);
+  if (mm.length) {
+    h += `<h3 style="margin-top:14px">Answers about a different website</h3>`;
+    for (const a of mm) {
+      const v = a.values||{}, ov = (a.other||{}).verdict;
+      h += `<div class="other"><b>${a.label}</b>: asked <b>${esc(d.domain)}</b>, answer is about <b>${esc(v.domain)}</b> (${esc(v.name)}).
+        <div>${OTHER.map(([k,t])=>`<button class="vb ${ov===k?'on':''}" onclick="other('${a.label}','${ov===k?'':k}')">${t}</button>`).join("")}</div></div>`;
+    }
+  }
+  return h + `</div>`;
+}
+async function saveTruth(status){
+  const t = {}; document.querySelectorAll("[data-k]").forEach(e => t[e.dataset.k] = e.value);
+  data = await api("/api/truth", {id:data.id, truth:t, notes:$("#t_notes").value, status});
+  render(); toast(status==="checked" ? "Saved - checked by you" : "Draft saved"); loadIndex();
+}
+async function verdict(label, field, v){ data = await api("/api/verdict", {id:data.id, label, field, verdict:v}); render(); loadIndex(); }
+async function other(label, v){ data = await api("/api/other", {id:data.id, label, verdict:v}); render(); loadIndex(); }
+
+loadRuns(); pollJob();
+loadIndex().catch(() => { $("#main").innerHTML = `<p class="muted">Run "${esc(RUN)}" has no analyzed results yet. Pick another run at the top left, or use the control panel (run_benchmark.bat): Fetch, then Analyze.</p>`; throw "no run"; }).then(() => { const id = location.hash.slice(1); openCompany(items.some(i=>i.id===id) ? id : (items[0]||{}).id); });
+</script>
+</body>
+</html>

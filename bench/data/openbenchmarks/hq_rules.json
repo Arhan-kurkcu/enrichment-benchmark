@@ -1,0 +1,26 @@
+{
+ "city_metros": {
+  "Brooklyn": "35614",
+  "Encino": "31084",
+  "New York City": "35614"
+ },
+ "key_no_place": [
+  "bundesweit"
+ ],
+ "same_area": [
+  [
+   "41884",
+   "41940"
+  ],
+  [
+   "36084",
+   "41940"
+  ]
+ ],
+ "different_area": [
+  [
+   "35614",
+   "35004"
+  ]
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "row_id": "S005",
+ "provider": "thecompaniesapi",
+ "input_sent": "sudocode.ai",
+ "status": "not_found",
+ "http_status": 404,
+ "attempts": 1,
+ "error": null,
+ "body": {
+  "message": "companyNotFound",
+  "refreshing": true
+ },
+ "_note": "Trimmed from a real API response (structure and the fields the tests check only)."
+}

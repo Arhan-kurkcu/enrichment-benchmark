@@ -1,0 +1,61 @@
+{
+ "row_id": "X008",
+ "provider": "companyenrich",
+ "input_sent": "beatdeck.com",
+ "status": "found",
+ "http_status": 200,
+ "attempts": 1,
+ "error": null,
+ "body": {
+  "id": "01924de2-958f-7aaf-a8b0-e899872f2aca",
+  "name": "Atom",
+  "legalName": "Atom LLC",
+  "domain": "atom.com",
+  "website": "https://atom.com",
+  "type": "private",
+  "foundedYear": 2011,
+  "employees": "51-200",
+  "reportedEmployees": "11-50",
+  "revenue": "1m-10m",
+  "industry": "Media & Internet",
+  "reportedIndustry": "Technology, Information and Internet",
+  "industries": [
+   "Media & Internet/Data Collection & Internet Portals",
+   "Retail/Consumer Electronics & Computers Retail"
+  ],
+  "categories": [
+   "b2b",
+   "b2c",
+   "e-commerce",
+   "service-provider"
+  ],
+  "location": {
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "state": {
+    "id": 4856,
+    "name": "Illinois",
+    "code": "IL"
+   },
+   "city": {
+    "id": 133976,
+    "name": "Hoffman Estates"
+   },
+   "phone": "+1 (847) 597-0044"
+  },
+  "socials": {
+   "linkedinUrl": "https://www.linkedin.com/company/atomdotcom",
+   "linkedinId": "2253423",
+   "twitterUrl": "https://x.com/atomhq",
+   "facebookUrl": "https://facebook.com/atomdotcom",
+   "instagramUrl": "https://instagram.com/workwithatom",
+   "crunchbaseUrl": "https://www.crunchbase.com/organization/squadhelp",
+   "youtubeUrl": "https://youtube.com/@atomdotcom",
+   "g2Url": "https://www.g2.com/products/testcraft-by-perforce/reviews"
+  },
+  "updatedAt": "2026-12-15T16:41:23.034908Z"
+ },
+ "_note": "Trimmed from a real API response (structure and the fields the tests check only)."
+}

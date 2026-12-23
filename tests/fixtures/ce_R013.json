@@ -1,0 +1,55 @@
+{
+ "row_id": "R013",
+ "provider": "companyenrich",
+ "input_sent": "harting.com",
+ "status": "found",
+ "http_status": 200,
+ "attempts": 1,
+ "error": null,
+ "body": {
+  "id": "019258b3-908d-7ad3-9e2e-fce5debd3ba3",
+  "name": "HARTING",
+  "legalName": "HARTING, Inc. of North America",
+  "domain": "harting.com",
+  "website": "https://harting.com",
+  "type": "private",
+  "foundedYear": 1945,
+  "employees": "1K-5K",
+  "reportedEmployees": "5K-10K",
+  "revenue": "1m-10m",
+  "industry": "Manufacturing",
+  "reportedIndustry": "Automation Machinery Manufacturing",
+  "industries": [
+   "Manufacturing/Computer Equipment & Peripherals",
+   "Manufacturing/Electronics"
+  ],
+  "categories": [
+   "b2b"
+  ],
+  "location": {
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "state": {
+    "id": 4856,
+    "name": "Illinois",
+    "code": "IL"
+   },
+   "city": {
+    "id": 133846,
+    "name": "Elgin"
+   },
+   "phone": "+1 866-278-0306"
+  },
+  "socials": {
+   "linkedinUrl": "https://www.linkedin.com/company/harting",
+   "linkedinId": "59173",
+   "twitterUrl": "https://x.com/HARTING",
+   "facebookUrl": "https://facebook.com/HARTING.USA",
+   "youtubeUrl": "https://youtube.com/@HARTINGAmericas"
+  },
+  "updatedAt": "2026-12-13T17:56:12.581486Z"
+ },
+ "_note": "Trimmed from a real API response (structure and the fields the tests check only)."
+}

@@ -1,0 +1,7 @@
+# Upper bounds keep a fresh install on versions this project was tested with (raise after testing).
+httpx>=0.27,<1
+pyyaml>=6.0,<7
+python-dotenv>=1.0,<2
+pandas>=2.0,<4          # tested on 2.3 and 3.1
+openpyxl>=3.1,<4
+matplotlib>=3.5,<4

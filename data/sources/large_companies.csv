@@ -1,0 +1,104 @@
+name,domain,country
+Apple,apple.com,US
+Microsoft,microsoft.com,US
+Amazon,amazon.com,US
+Google,google.com,US
+Meta Platforms,meta.com,US
+NVIDIA,nvidia.com,US
+Tesla,tesla.com,US
+JPMorgan Chase,jpmorganchase.com,US
+Walmart,walmart.com,US
+ExxonMobil,exxonmobil.com,US
+Johnson & Johnson,jnj.com,US
+Procter & Gamble,pg.com,US
+PepsiCo,pepsico.com,US
+Intel,intel.com,US
+Cisco,cisco.com,US
+Oracle,oracle.com,US
+IBM,ibm.com,US
+Salesforce,salesforce.com,US
+Adobe,adobe.com,US
+Netflix,netflix.com,US
+Nike,nike.com,US
+McDonald's,mcdonalds.com,US
+Starbucks,starbucks.com,US
+Boeing,boeing.com,US
+Caterpillar,caterpillar.com,US
+3M,3m.com,US
+Honeywell,honeywell.com,US
+Pfizer,pfizer.com,US
+AbbVie,abbvie.com,US
+Visa,visa.com,US
+Mastercard,mastercard.com,US
+PayPal,paypal.com,US
+Goldman Sachs,goldmansachs.com,US
+Morgan Stanley,morganstanley.com,US
+Bank of America,bankofamerica.com,US
+Wells Fargo,wellsfargo.com,US
+Chevron,chevron.com,US
+The Home Depot,homedepot.com,US
+Costco,costco.com,US
+Target,target.com,US
+Ford Motor Company,ford.com,US
+General Motors,gm.com,US
+UPS,ups.com,US
+FedEx,fedex.com,US
+Qualcomm,qualcomm.com,US
+AMD,amd.com,US
+Uber,uber.com,US
+Siemens,siemens.com,DE
+SAP,sap.com,DE
+BMW Group,bmwgroup.com,DE
+Mercedes-Benz Group,mercedes-benz.com,DE
+Volkswagen,volkswagen.com,DE
+BASF,basf.com,DE
+Bayer,bayer.com,DE
+Allianz,allianz.com,DE
+Deutsche Telekom,telekom.com,DE
+adidas,adidas.com,DE
+Bosch,bosch.com,DE
+Continental,continental.com,DE
+Infineon Technologies,infineon.com,DE
+Lufthansa Group,lufthansagroup.com,DE
+DHL,dhl.com,DE
+Nestlé,nestle.com,CH
+Novartis,novartis.com,CH
+Roche,roche.com,CH
+UBS,ubs.com,CH
+ABB,abb.com,CH
+Unilever,unilever.com,GB
+Shell,shell.com,GB
+BP,bp.com,GB
+HSBC,hsbc.com,GB
+AstraZeneca,astrazeneca.com,GB
+GSK,gsk.com,GB
+TotalEnergies,totalenergies.com,FR
+LVMH,lvmh.com,FR
+L'Oréal,loreal.com,FR
+Airbus,airbus.com,FR
+Danone,danone.com,FR
+Sanofi,sanofi.com,FR
+IKEA,ikea.com,SE
+Spotify,spotify.com,SE
+Ericsson,ericsson.com,SE
+Nokia,nokia.com,FI
+ASML,asml.com,NL
+Philips,philips.com,NL
+Heineken,heineken.com,NL
+Inditex,inditex.com,ES
+Banco Santander,santander.com,ES
+Novo Nordisk,novonordisk.com,DK
+Maersk,maersk.com,DK
+Sony,sony.com,JP
+Samsung,samsung.com,KR
+TSMC,tsmc.com,TW
+Infosys,infosys.com,IN
+Tata Consultancy Services,tcs.com,IN
+Turkish Airlines,turkishairlines.com,TR
+Koç Holding,koc.com.tr,TR
+Sabancı Holding,sabanci.com,TR
+Turkcell,turkcell.com.tr,TR
+Tüpraş,tupras.com.tr,TR
+BİM,bim.com.tr,TR
+Türkiye İş Bankası,isbank.com.tr,TR
+Akbank,akbank.com,TR

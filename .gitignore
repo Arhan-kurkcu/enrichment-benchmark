@@ -1,0 +1,15 @@
+.env
+runs/
+data/sources/yc_companies.json
+__pycache__/
+*.pyc
+.venv/
+.env.txt
+.pytest_cache/
+*.zip
+.DS_Store
+Thumbs.db
+# downloaded on demand (CompanyEnrich's list, no licence to redistribute): python benchmark.py get-random-domains
+data/random_domains.csv
+# written by validate-domains
+data/*_domain_check.csv

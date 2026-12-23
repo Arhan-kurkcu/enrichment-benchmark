@@ -1,0 +1,49 @@
+{
+ "row_id": "R014",
+ "provider": "companyenrich",
+ "input_sent": "weidmueller.com",
+ "status": "found",
+ "http_status": 200,
+ "attempts": 1,
+ "error": null,
+ "body": {
+  "id": "019253fa-3df4-7774-a931-6878fb2f1bbb",
+  "name": "Weidmüller",
+  "domain": "weidmueller.com",
+  "website": "https://weidmueller.com",
+  "type": "public",
+  "employees": "11-50",
+  "reportedEmployees": "1K-5K",
+  "industry": "Manufacturing",
+  "reportedIndustry": "Automation Machinery Manufacturing",
+  "industries": [
+   "Manufacturing/Wire & Cable"
+  ],
+  "categories": [
+   "b2b"
+  ],
+  "location": {
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "state": {
+    "id": 1385,
+    "name": "North Rhine-Westphalia",
+    "code": "NW"
+   },
+   "city": {
+    "id": 38917,
+    "name": "Detmold"
+   },
+   "phone": "+49 5231 14-0"
+  },
+  "socials": {
+   "linkedinUrl": "https://www.linkedin.com/company/weidm%c3%bcller-interface-gmbh-&-co.-kg",
+   "linkedinId": "13659827",
+   "facebookUrl": "https://de-de.facebook.com/weidmuellergermany/"
+  },
+  "updatedAt": "2026-11-23T23:08:29.792276Z"
+ },
+ "_note": "Trimmed from a real API response (structure and the fields the tests check only)."
+}

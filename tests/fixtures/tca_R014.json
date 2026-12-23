@@ -1,0 +1,73 @@
+{
+ "row_id": "R014",
+ "provider": "thecompaniesapi",
+ "input_sent": "weidmueller.com",
+ "status": "found",
+ "http_status": 200,
+ "attempts": 1,
+ "error": null,
+ "body": {
+  "about": {
+   "businessType": "public-company",
+   "languages": [
+    "cs",
+    "de",
+    "en",
+    "es",
+    "fr",
+    "hu",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ro",
+    "tr",
+    "zh",
+    "eng_Latn"
+   ],
+   "name": "Weidmüller",
+   "nameLegal": "Weidmüller GmbH & Co. KG",
+   "totalEmployees": "50-200",
+   "yearFounded": 1998,
+   "yearFoundedPlace": "Detmold, Germany"
+  },
+  "contacts": {
+   "lines": [
+    {
+     "category": "general",
+     "value": "Klingenbergstraße 26, 32758 Detmold, Germany"
+    }
+   ],
+   "phones": [
+    {
+     "category": "general",
+     "value": "+49 5231 14-0"
+    },
+    {
+     "category": "general",
+     "value": "+49 5231 14-29"
+    }
+   ]
+  },
+  "domain": {
+   "domain": "weidmueller.com",
+   "domainName": "weidmueller",
+   "tld": "com"
+  },
+  "finances": {
+   "revenue": "50m-100m"
+  },
+  "meta": {
+   "syncedAt": "2025-10-21T18:34:14.625Z"
+  },
+  "socials": {
+   "twitter": {
+    "id": "Weidmueller",
+    "url": "https://twitter.com/Weidmueller"
+   }
+  }
+ },
+ "_note": "Trimmed from a real API response (structure and the fields the tests check only)."
+}

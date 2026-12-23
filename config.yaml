@@ -1,0 +1,106 @@
+# Company enrichment benchmark - settings
+# API keys do NOT go here: put them in .env (see .env.example).
+
+dataset: data/domains.csv
+
+# Which dataset column is sent to the APIs.
+#   input_value  = the value as a real user would send it (messy segment stays messy)
+#   clean_domain = always the cleaned domain (tests the data only, not input handling)
+input_column: input_value
+
+runs_dir: runs
+order_seed: 1234   # fixed order: hand-check rows first, then the rest shuffled
+
+# Other datasets (run them in their own run folder, e.g.):
+#   python benchmark.py make-random-domains, then run --dataset data/random_majestic.csv --run random
+#     our own 500 live .com domains from the Majestic Million (CompanyEnrich's method, fixed seed)
+#   python benchmark.py get-random-domains, then run --dataset data/random_domains.csv --run random_ce
+#     CompanyEnrich's exact 500 (downloaded, not in git); split with validate-domains --tag-segments
+#   python benchmark.py run --dataset data/calibration_openbenchmarks.csv --run calibration
+#     10 companies with Openbenchmarks' published answers (no hand-check needed).
+
+# Fields reported in the fill-rate table
+fill_rate_fields: [name, employees_range, employees_alt, industry, country, city, linkedin_url, founded_year, revenue, description, phone]
+
+# "Usable coverage": a found record only counts as usable if at least this many core fields are filled
+usable_fields: [employees_range, industry, country, linkedin_url, founded_year]
+usable_min_fields: 3
+
+# Extended report (charts, verified coverage, significance tests, overall score, report.html)
+report:
+  reference_provider: companyenrich   # the provider every other one is tested against
+  # Providers that only covered part of the dataset: left out of the main comparison and
+  # compared in a separate results_with_<name> folder instead (PDL: 100 free matches per month)
+  side_providers: [peopledatalabs]
+  # Shown in the main report.html next to each partial provider (API key usage and limits)
+  side_notes:
+    peopledatalabs: >-
+      PDL keeps a separate credit pool for every API; this benchmark only uses the Company Enrichment
+      API (Person Search / Person Enrichment credits cannot be used for it). The free plan gives 100
+      Company Enrichment credits per month, 1 credit per company found, misses are free, unused credits
+      do not roll over. Covering all 580 domains needs about 480 more credits: the Pro company plan starts at
+      1,000 credits per month (about $100), or the free credits over several months.
+  # Overall score weights (scaled to 100%). A metric without data for every provider is skipped
+  # until it exists (accuracy appears after review-import). An equal-weights check is always shown.
+  ranking_weights: {coverage: 0.35, accuracy: 0.35, fill_rate: 0.20, speed: 0.10}
+
+# Providers run automatically when their API key is in .env ("enabled: auto").
+# Set enabled: false to skip one even if it has a key, or true to require it.
+# The defaults below match each provider's FREE plan; raise them if you have a paid plan.
+providers:
+  companyenrich:
+    enabled: auto
+    requests_per_minute: 30      # Starter plan limit; raise if your plan allows more
+    concurrency: 1
+    timeout_s: 60
+    max_retries: 4
+    max_found: 10000             # safety stop: 1 credit per company found (set to your plan's credits)
+    headcount: reported          # compared headcount: reported = reportedEmployees (agreed), estimate = employees;
+                                 # both are always recorded (employees_range + employees_alt)
+    headcount_fallback: false    # true = fill an empty headcount from the other figure
+    usd_per_credit: 0.0098       # list price: Starter plan $49 / 5,000 credits (companyenrich.com/pricing)
+    # Paid expansions, +1 credit each per company found. Needed for the data-depth comparison
+    # (funding, keywords, NAICS, technologies - what CompanyEnrich's own benchmark counts).
+    # Rows saved without them are re-requested only with: fetch --refetch companyenrich
+    expand: [financial, keywords, naicsCodes, technologies]
+    params: {}                   # e.g. {waitForEnrichment: false} -> only stored data, misses never charged
+
+  thecompaniesapi:
+    enabled: auto
+    requests_per_minute: 60
+    concurrency: 1
+    timeout_s: 60
+    max_retries: 4
+    max_found: 500               # 500 free credits at signup
+    usd_per_credit: 0.0019       # list price: Startup plan $95 / 50,000 credits (thecompaniesapi.com/pricing)
+    params: {}
+
+  exa:
+    enabled: auto
+    mode: deep                   # deep = structured web research (Exa's own enrichment method); entities = cheaper built-in company data
+    search_type: deep            # deep or deep-lite (same price, deep-lite is faster but shallower)
+    requests_per_minute: 60
+    concurrency: 3               # each deep request takes several seconds; 3 in parallel keeps the run short
+    timeout_s: 180
+    max_retries: 3
+    max_requests: 600            # safety stop: Exa charges EVERY request (~$12 per 1,000 in deep mode); free credit ~$10-20
+    params: {}
+
+  coresignal:                    # EXPERIMENTAL: never run against the real API - field names are guesses
+    enabled: auto
+    requests_per_minute: 60
+    concurrency: 1
+    timeout_s: 60
+    max_retries: 4
+    max_found: 200               # trial ~2,000 credits at 10-20 per record, expires after 7 days
+    params: {}
+
+  peopledatalabs:
+    enabled: auto
+    requests_per_minute: 60
+    concurrency: 1
+    timeout_s: 30
+    max_retries: 4
+    max_found: 100               # free plan: 100 company matches per month
+    usd_per_credit: 0.10         # list price: Pro company enrichment, first tier $0.10 per match (PDL docs)
+    params: {}

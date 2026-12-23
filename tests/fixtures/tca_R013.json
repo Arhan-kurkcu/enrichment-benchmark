@@ -1,0 +1,197 @@
+{
+ "row_id": "R013",
+ "provider": "thecompaniesapi",
+ "input_sent": "harting.com",
+ "status": "found",
+ "http_status": 200,
+ "attempts": 1,
+ "error": null,
+ "body": {
+  "about": {
+   "businessType": "public-company",
+   "industries": [
+    "cable-harnesses",
+    "connectivity",
+    "electrical"
+   ],
+   "industry": "electrical-electronic-manufacturing",
+   "languages": [
+    "yue_Hant"
+   ],
+   "name": "HARTING",
+   "nameLegal": "HARTING",
+   "totalEmployees": "1k-5k",
+   "totalEmployeesExact": 1250,
+   "yearFounded": 1945
+  },
+  "contacts": {
+   "phones": [
+    {
+     "category": "general",
+     "value": "(773) 761-4100"
+    }
+   ]
+  },
+  "domain": {
+   "domain": "harting.com",
+   "domainName": "harting",
+   "tld": "com"
+  },
+  "finances": {
+   "revenue": "200m-1b"
+  },
+  "locations": {
+   "headquarters": {
+    "address": {
+     "raw": "Marienwerderstraße 3"
+    },
+    "city": {
+     "code": "espelkamp|north-rhine-westphalia|de",
+     "name": "Espelkamp",
+     "postcode": "32339"
+    },
+    "continent": {
+     "code": "eu",
+     "name": "Europe"
+    },
+    "country": {
+     "code": "de",
+     "name": "Germany"
+    },
+    "county": {
+     "code": "kreis-minden-lubbecke|de",
+     "name": "Kreis Minden-Lübbecke"
+    },
+    "state": {
+     "code": "north-rhine-westphalia|de",
+     "name": "North Rhine-Westphalia"
+    }
+   }
+  },
+  "meta": {
+   "syncedAt": "2024-12-06T03:35:01.087Z"
+  },
+  "socials": {
+   "facebook": {
+    "id": "HARTING.USA",
+    "url": "https://facebook.com/HARTING.USA"
+   },
+   "linkedin": {
+    "idNumeric": "59173",
+    "url": "https://www.linkedin.com/company/59173"
+   },
+   "twitter": {
+    "id": "HARTING",
+    "url": "https://x.com/HARTING"
+   },
+   "youtube": {
+    "id": "HARTINGAmericas",
+    "url": "https://youtube.com/@HARTINGAmericas"
+   }
+  },
+  "technologies": {
+   "active": [
+    "angular",
+    "cloudflare-cdn",
+    "drupal",
+    "nginx"
+   ],
+   "categories": [
+    "application-server",
+    "aws-marketplace",
+    "container-networking",
+    "containerization",
+    "content-delivery-network",
+    "content-management",
+    "ddos-protection",
+    "development",
+    "devops",
+    "devsecops",
+    "enterprise-content-delivery-network",
+    "hosting",
+    "integrated-development-environments",
+    "it-infrastructure",
+    "javascript-web-frameworks",
+    "load-balancing",
+    "marketplace-apps",
+    "office",
+    "php-integrated-development-environments",
+    "php-web-frameworks",
+    "security",
+    "web-accelerator",
+    "web-application-firewalls",
+    "web-content-management",
+    "web-frameworks",
+    "web-security",
+    "web-server-accelerator"
+   ],
+   "details": [
+    {
+     "categories": [
+      "development",
+      "integrated-development-environments",
+      "javascript-web-frameworks",
+      "php-integrated-development-environments",
+      "php-web-frameworks",
+      "web-frameworks"
+     ],
+     "detectedAt": "2024-10-23T03:00:46.382Z",
+     "detectionTypes": [
+      "tags"
+     ],
+     "slug": "angular"
+    },
+    {
+     "categories": [
+      "content-delivery-network",
+      "enterprise-content-delivery-network",
+      "hosting"
+     ],
+     "detectedAt": "2024-10-23T03:00:46.382Z",
+     "detectionTypes": [
+      "headers"
+     ],
+     "slug": "cloudflare-cdn"
+    },
+    {
+     "categories": [
+      "aws-marketplace",
+      "content-management",
+      "marketplace-apps",
+      "office",
+      "web-content-management"
+     ],
+     "detectedAt": "2024-10-23T03:00:46.382Z",
+     "detectionTypes": [
+      "headers"
+     ],
+     "slug": "drupal"
+    },
+    {
+     "categories": [
+      "application-server",
+      "container-networking",
+      "containerization",
+      "ddos-protection",
+      "development",
+      "devops",
+      "devsecops",
+      "it-infrastructure",
+      "load-balancing",
+      "security",
+      "web-accelerator",
+      "web-application-firewalls",
+      "web-security",
+      "web-server-accelerator"
+     ],
+     "detectedAt": "2024-10-23T03:00:46.382Z",
+     "detectionTypes": [
+      "headers"
+     ],
+     "slug": "nginx"
+    }
+   ]
+  }
+ },
+ "_note": "Trimmed from a real API response (structure and the fields the tests check only)."
+}
